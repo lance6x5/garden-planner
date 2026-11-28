@@ -269,7 +269,11 @@ function useDrag(onDrop, onTap) {
     onPointerDown: (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       st.current = { payload, x0: e.clientX, y0: e.clientY, dragging: false };
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        /* pointer already released (or synthetic event): dragging still works via bubbling */
+      }
     },
     onPointerMove: (e) => {
       const s = st.current;

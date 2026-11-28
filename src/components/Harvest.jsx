@@ -5,7 +5,11 @@ import { uid } from '../lib/state.js';
 import CropIcon from './CropIcon.jsx';
 
 export default function Harvest({ app }) {
-  const { crops, byId, state, update, frost, today, year } = app;
+  const { crops, byId, state, update, frost, today, year: planYear } = app;
+  const logYears = [...new Set(state.harvests.map((h) => Number(h.date.slice(0, 4))))];
+  const years = [...new Set([planYear, ...logYears])].sort((a, b) => b - a);
+  const [picked, setPicked] = useState(null);
+  const year = picked && years.includes(picked) ? picked : logYears.includes(planYear) || !logYears.length ? planYear : Math.max(...logYears);
   const planned = crops.filter((c) => state.plan[c.id]);
   const estimates = frost ? harvestEstimates(crops, state.plan, state.beds, frost) : [];
   const yearStr = String(year);
@@ -38,7 +42,17 @@ export default function Harvest({ app }) {
 
   return (
     <div className="stack">
-      <h1>Harvest {year}</h1>
+      <div className="row-between wrap">
+        <h1>Harvest {year}</h1>
+        {years.length > 1 && (
+          <label className="field inline">
+            <span>Season</span>
+            <select value={year} onChange={(e) => setPicked(Number(e.target.value))}>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
 
       <form className="card log-form" onSubmit={add}>
         <h2>Log a harvest</h2>
@@ -79,6 +93,7 @@ export default function Harvest({ app }) {
 
       <section className="card">
         <h2>Estimated vs. actual</h2>
+        {year !== planYear && <p className="small muted">Estimates are for your {planYear} plan; actual amounts are from {year}.</p>}
         {!frost ? (
           <p><a href="#/setup">Set your location</a> to see harvest windows.</p>
         ) : estimates.length === 0 ? (
