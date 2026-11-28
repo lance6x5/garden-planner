@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "Rough average last-spring and first-fall frost dates (MM-DD) by USDA hardiness half-zone, compiled by Silverlight DevTech from general published guidance. Zones describe winter cold, not frost timing, so real local dates can differ by several weeks. Always label these as estimates and let the user override them.",
+  "zones": {
+    "1a": { "lastFrost": "06-15", "firstFrost": "08-15" },
+    "1b": { "lastFrost": "06-10", "firstFrost": "08-20" },
+    "2a": { "lastFrost": "06-01", "firstFrost": "08-31" },
+    "2b": { "lastFrost": "05-25", "firstFrost": "09-05" },
+    "3a": { "lastFrost": "05-20", "firstFrost": "09-10" },
+    "3b": { "lastFrost": "05-15", "firstFrost": "09-15" },
+    "4a": { "lastFrost": "05-10", "firstFrost": "09-20" },
+    "4b": { "lastFrost": "05-05", "firstFrost": "09-25" },
+    "5a": { "lastFrost": "04-30", "firstFrost": "10-01" },
+    "5b": { "lastFrost": "04-25", "firstFrost": "10-10" },
+    "6a": { "lastFrost": "04-20", "firstFrost": "10-15" },
+    "6b": { "lastFrost": "04-15", "firstFrost": "10-20" },
+    "7a": { "lastFrost": "04-10", "firstFrost": "10-25" },
+    "7b": { "lastFrost": "04-01", "firstFrost": "11-01" },
+    "8a": { "lastFrost": "03-25", "firstFrost": "11-10" },
+    "8b": { "lastFrost": "03-15", "firstFrost": "11-20" },
+    "9a": { "lastFrost": "03-01", "firstFrost": "11-30" },
+    "9b": { "lastFrost": "02-15", "firstFrost": "12-10" },
+    "10a": { "lastFrost": "01-31", "firstFrost": "12-15" },
+    "10b": { "lastFrost": "01-20", "firstFrost": "12-20" },
+    "11a": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true },
+    "11b": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true },
+    "12a": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true },
+    "12b": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true },
+    "13a": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true },
+    "13b": { "lastFrost": "01-15", "firstFrost": "12-31", "frostFree": true }
+  }
+}
