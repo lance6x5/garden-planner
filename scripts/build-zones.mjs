@@ -52,7 +52,10 @@ async function main() {
   const raw = /^https?:/.test(source) ? await fetchJson(source) : JSON.parse(await readFile(source, 'utf8'));
   const map = toZipZoneMap(raw);
   const table = encodeZones(map);
-  if (table.count < MIN_ZIPS) throw new Error(`Only ${table.count} ZIPs parsed; refusing to write a partial table.`);
+  if (table.count < MIN_ZIPS) {
+    console.error(`Unexpected data shape: ${JSON.stringify(raw).slice(0, 600)}`);
+    throw new Error(`Only ${table.count} ZIPs parsed; refusing to write a partial table.`);
+  }
   const out = {
     ...table,
     source: 'phzmapi.org (Frostline, derived from USDA Plant Hardiness Zone Map data by PRISM Climate Group, Oregon State University)',
