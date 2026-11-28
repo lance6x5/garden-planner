@@ -47,6 +47,7 @@ describe('zone table', () => {
 
 describe('build-zones input parsing', () => {
   it('accepts the phzmapi.org all.json shape and arrays', () => {
+    expect(toZipZoneMap({ source: 'USDA', count: 1, zipcodes: { '10001': { zone: '7b', coordinates: { lat: 40.7, lon: -74 } } } })).toEqual({ '10001': '7b' });
     expect(toZipZoneMap({ '20001': { zone: '7b', temperature_range: '5 to 10' } })).toEqual({ '20001': '7b' });
     expect(toZipZoneMap([{ zipcode: '501', zone: '7a' }])).toEqual({ '00501': '7a' });
     expect(toZipZoneMap({ '20001': '7b' })).toEqual({ '20001': '7b' });

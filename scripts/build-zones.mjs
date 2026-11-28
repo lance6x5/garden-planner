@@ -31,8 +31,9 @@ async function fetchJson(url) {
   throw lastErr;
 }
 
-/** Accept { zip: { zone } }, { zip: 'zone' } or [{ zipcode, zone }]. */
+/** Accept { zipcodes: { zip: { zone } } } (phzmapi.org all.json), { zip: { zone } }, { zip: 'zone' } or [{ zipcode, zone }]. */
 export function toZipZoneMap(data) {
+  if (data && !Array.isArray(data) && typeof data.zipcodes === 'object' && data.zipcodes) return toZipZoneMap(data.zipcodes);
   const map = {};
   const put = (zip, zone) => {
     if (zip == null || zone == null) return;
@@ -58,7 +59,7 @@ async function main() {
   }
   const out = {
     ...table,
-    source: 'phzmapi.org (Frostline, derived from USDA Plant Hardiness Zone Map data by PRISM Climate Group, Oregon State University)',
+    source: `phzmapi.org (Frostline), derived from the ${raw?.source_vintage || ''} USDA Plant Hardiness Zone Map data by PRISM Climate Group, Oregon State University`.replace('  ', ' '),
     generated: new Date().toISOString().slice(0, 10)
   };
   await mkdir(new URL('.', OUT), { recursive: true });
