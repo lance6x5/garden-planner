@@ -1,7 +1,7 @@
 {
   "name": "garden-planner",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Plotwise - plan a home vegetable and herb garden: frost dates, crop picks, planting calendar, bed layout, shopping list and harvest log. Runs entirely in your browser.",
   "author": "Silverlight DevTech",

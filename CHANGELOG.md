@@ -6,6 +6,11 @@ All notable changes to Plotwise are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-27
+
+### Added
+- "Install app" button in the header. It appears only when the browser can install the app and it isn't installed yet (Chrome, Edge, Android), shows "Share > Add to Home Screen" steps on iPhone/iPad, and disappears once installed.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -28,5 +33,6 @@ All notable changes to Plotwise are documented here. The format is based on
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), README License and Trademarks sections, and THIRD-PARTY-NOTICES.md.
 - Unit tests for zone lookup, frost dates and year boundaries, schedules, ICS export, quantities and seeds, grid fit and warnings, shopping, harvest, state and backups, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lance6x5/garden-planner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lance6x5/garden-planner/releases/tag/v1.0.0
