@@ -6,6 +6,14 @@ All notable changes to Plotwise are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-02
+
+### Fixed
+- Offline support: the service worker precaches the app again (index.html, scripts and styles). In the previous release the minimatch override paired minimatch 11 with glob 11, which cannot use minimatch 11's new matcher API, so workbox's precache patterns matched nothing and only the icons and manifest were cached.
+
+### Security
+- [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (minimatch >=7.0.0 <11.0.1) is now fixed by overriding workbox-build's glob to ^14.0.7 (glob 14.0.7, which uses minimatch 11.0.10 natively) instead of forcing minimatch alone. This also fixes [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) (glob 9.0.0 to 13.0.6). `npm audit` reports 0 vulnerabilities. Build tooling only.
+
 ## [1.1.1] - 2026-12-02
 
 ### Security
@@ -39,7 +47,8 @@ All notable changes to Plotwise are documented here. The format is based on
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), README License and Trademarks sections, and THIRD-PARTY-NOTICES.md.
 - Unit tests for zone lookup, frost dates and year boundaries, schedules, ICS export, quantities and seeds, grid fit and warnings, shopping, harvest, state and backups, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/lance6x5/garden-planner/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/lance6x5/garden-planner/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/garden-planner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lance6x5/garden-planner/releases/tag/v1.0.0
