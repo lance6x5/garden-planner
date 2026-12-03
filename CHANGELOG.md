@@ -6,6 +6,12 @@ All notable changes to Plotwise are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Security
+- Fixed [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) in minimatch (vulnerable >=7.0.0 <11.0.1), which reached the build through vite-plugin-pwa > workbox-build > glob. An npm `overrides` entry now pins glob's minimatch to ^11.0.1 (resolves to 11.0.10). Build-time tooling only; nothing in the shipped app changed.
+- Raised the dev tooling floor to vite ^7.3.8 and vite-plugin-pwa ^1.3.0, and regenerated `package-lock.json`.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
@@ -33,6 +39,7 @@ All notable changes to Plotwise are documented here. The format is based on
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), README License and Trademarks sections, and THIRD-PARTY-NOTICES.md.
 - Unit tests for zone lookup, frost dates and year boundaries, schedules, ICS export, quantities and seeds, grid fit and warnings, shopping, harvest, state and backups, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/lance6x5/garden-planner/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/garden-planner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lance6x5/garden-planner/releases/tag/v1.0.0
