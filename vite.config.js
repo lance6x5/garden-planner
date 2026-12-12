@@ -51,8 +51,8 @@ export default defineConfig({
         name: 'Plotwise — Garden Planner',
         short_name: 'Plotwise',
         description: 'Plan, plant, lay out and harvest your vegetable garden. Works offline; your data stays on your device.',
-        theme_color: '#2f6b3a',
-        background_color: '#faf6ee',
+        theme_color: '#3b6a2b',
+        background_color: '#f1e7d1',
         display: 'standalone',
         start_url: '/garden-planner/',
         scope: '/garden-planner/',
@@ -64,8 +64,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        // App shell + the bundled ZIP -> zone table (data/zones.json) so lookups work offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,json}'],
+        // App shell, the bundled fonts and the ZIP -> zone table (data/zones.json) so everything works offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,json,woff2}'],
         globIgnores: ['**/og-image.png', 'grow/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',

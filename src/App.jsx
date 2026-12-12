@@ -17,6 +17,7 @@ import Shopping from './components/Shopping.jsx';
 import Harvest from './components/Harvest.jsx';
 import Journal from './components/Journal.jsx';
 import DataPage from './components/DataPage.jsx';
+import Toast from './components/Toast.jsx';
 
 function parseRoute() {
   const h = (typeof location !== 'undefined' ? location.hash : '').replace(/^#\/?/, '');
@@ -32,6 +33,7 @@ export default function App() {
   const [state, setState] = useState(null);
   const [route, setRoute] = useState(parseRoute);
   const [saveError, setSaveError] = useState(false);
+  const [toast, setToast] = useState(null);
   const saveTimer = useRef(null);
   const today = todayISO();
 
@@ -71,6 +73,18 @@ export default function App() {
 
   const update = useCallback((fn) => setState((s) => (typeof fn === 'function' ? fn(s) : { ...s, ...fn })), []);
 
+  // Short confirmation at the bottom of the screen. With `undoable`, call it just before the change:
+  // it keeps the current garden so Undo can put it back.
+  const stateRef = useRef(null);
+  stateRef.current = state;
+  const notify = useCallback((text, { undoable = false } = {}) => {
+    setToast({ id: Date.now(), text, restore: undoable ? stateRef.current : null });
+  }, []);
+  const undo = useCallback(() => {
+    if (toast?.restore) setState(toast.restore);
+    setToast(toast?.restore ? { id: Date.now(), text: 'Undone.', restore: null } : null);
+  }, [toast]);
+
   const crops = useMemo(() => (state ? mergeCrops(state.customCrops) : []), [state?.customCrops]);
   const byId = useMemo(() => cropMap(crops), [crops]);
   const year = state ? state.year || (state.profile ? defaultPlanYear(state.profile, today) : Number(today.slice(0, 4))) : null;
@@ -95,7 +109,7 @@ export default function App() {
     );
   }
 
-  const app = { state, update, crops, byId, frost, year, tasks, today, go };
+  const app = { state, update, notify, crops, byId, frost, year, tasks, today, go };
   let view;
   switch (route.name) {
     case 'setup':
@@ -144,6 +158,7 @@ export default function App() {
         {view}
       </main>
       <Footer />
+      <Toast toast={toast} onUndo={undo} onClose={() => setToast(null)} />
     </>
   );
 }

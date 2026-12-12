@@ -5,6 +5,7 @@ import { buildICS } from '../lib/ics.js';
 import { downloadFile } from '../lib/backup.js';
 import TaskList, { TASK_LABELS } from './TaskList.jsx';
 import CropIcon from './CropIcon.jsx';
+import Icon from './Icon.jsx';
 
 const TABS = [
   ['week', 'This week'],
@@ -18,8 +19,8 @@ export default function Calendar({ app, tab }) {
     return (
       <div className="card stack narrow">
         <h1>Planting calendar</h1>
-        <p>Set your location or frost dates first.</p>
-        <a className="btn primary" href="#/setup">Set my location</a>
+        <p>Every date in your calendar counts from your frost dates. Set your location (or type your frost dates) and it fills in.</p>
+        <a className="btn primary" href="#/setup"><Icon name="location" /> Set my location</a>
       </div>
     );
   }
@@ -28,8 +29,8 @@ export default function Calendar({ app, tab }) {
     return (
       <div className="card stack narrow">
         <h1>Planting calendar</h1>
-        <p>Pick a few crops and your calendar fills itself in.</p>
-        <a className="btn primary" href="#/crops">Pick crops</a>
+        <p>Pick a few crops and your calendar fills itself in: when to start seeds, plant out and pick.</p>
+        <a className="btn primary" href="#/crops"><Icon name="packet" /> Pick crops</a>
       </div>
     );
   }
@@ -41,15 +42,15 @@ export default function Calendar({ app, tab }) {
 
   return (
     <div className="stack">
-      <div className="row-between wrap">
+      <div className="page-head">
         <h1>Planting calendar {year}</h1>
         <div className="actions">
-          <button type="button" className="btn" onClick={exportIcs}>Export to calendar (.ics)</button>
+          <button type="button" className="btn" onClick={exportIcs}><Icon name="download" /> Add to my calendar (.ics)</button>
         </div>
+        <p className="sub small">
+          {tasks.length} tasks for {planned.length} crops, counted from your frost dates ({formatShort(frost.lastFrost)} and {formatShort(frost.firstFrost)}). The .ics file works with Outlook, Google Calendar and Apple Calendar and reminds you the day before each task.
+        </p>
       </div>
-      <p className="small muted">
-        {tasks.length} tasks for {planned.length} crops, from your frost dates ({formatShort(frost.lastFrost)} and {formatShort(frost.firstFrost)}). The .ics file works with Outlook, Google Calendar and Apple Calendar and includes a reminder the day before each task.
-      </p>
       <nav className="tabs" aria-label="Calendar views">
         {TABS.map(([id, label]) => (
           <a key={id} href={`#/calendar/${id}`} aria-current={tab === id ? 'page' : undefined}>{label}</a>
@@ -57,8 +58,7 @@ export default function Calendar({ app, tab }) {
       </nav>
       {tab === 'month' ? <MonthView app={app} /> : tab === 'timeline' ? <Timeline app={app} crops={planned} /> : <WeekView app={app} />}
       <div className="sticky-next">
-        <span>Next step</span>
-        <a className="btn primary" href="#/layout">Lay out your beds</a>
+        <a className="btn primary" href="#/layout"><span className="next-label">Next:</span> Lay out your beds <Icon name="arrow-right" /></a>
       </div>
     </div>
   );
@@ -75,7 +75,7 @@ function WeekView({ app }) {
     <div className="stack">
       <section className="card">
         <h2>This week <span className="small muted">({formatShort(ws)} – {formatShort(we)})</span></h2>
-        {week.length ? <TaskList app={app} tasks={week} /> : <p className="muted">Nothing scheduled this week.</p>}
+        {week.length ? <TaskList app={app} tasks={week} /> : <p className="muted">Nothing scheduled this week.{next ? ` Next task: ${next.title} on ${formatShort(next.date)}.` : ''}</p>}
       </section>
       {overdue.length > 0 && (
         <section className="card">
@@ -106,10 +106,10 @@ function MonthView({ app }) {
 
   return (
     <section className="card">
-      <div className="row-between">
-        <button type="button" className="btn" onClick={() => shift(-1)} aria-label="Previous month">‹</button>
+      <div className="row-between month-nav">
+        <button type="button" className="btn icon-only" onClick={() => shift(-1)} aria-label="Previous month"><Icon name="chevron-left" /></button>
         <h2 aria-live="polite">{monthName(ym.m)} {ym.y}</h2>
-        <button type="button" className="btn" onClick={() => shift(1)} aria-label="Next month">›</button>
+        <button type="button" className="btn icon-only" onClick={() => shift(1)} aria-label="Next month"><Icon name="chevron-right" /></button>
       </div>
       <div className="month" aria-hidden="true">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="dow">{d}</div>)}
@@ -117,7 +117,7 @@ function MonthView({ app }) {
           d ? (
             <div key={d} className={`day${d === today ? ' today' : ''}${d === frost.lastFrost || d === frost.firstFrost ? ' frost' : ''}`}>
               <span className="dnum">{Number(d.slice(8))}</span>
-              {(d === frost.lastFrost || d === frost.firstFrost) && <span className="frost-tag">❄ frost</span>}
+              {(d === frost.lastFrost || d === frost.firstFrost) && <span className="frost-tag"><Icon name="frost" /> frost</span>}
               {monthTasks.filter((t) => t.date === d).map((t) => (
                 <span key={t.id} className={`dot type-${t.type}`} title={t.title}>
                   <CropIcon crop={byId.get(t.cropId)} size={16} />
@@ -153,6 +153,7 @@ function Timeline({ app, crops }) {
         <li><span className="sw ground" /> Growing</li>
         <li><span className="sw harvest" /> Harvest</li>
         <li><span className="sw frostline" /> Frost dates</li>
+        <li><span className="sw today" /> Today</li>
       </ul>
       <div className="gantt-wrap">
         <div className="gantt">
@@ -166,7 +167,7 @@ function Timeline({ app, crops }) {
           </div>
           {rows.map(({ crop, plantings }) => (
             <div key={crop.id} className="g-row">
-              <div className="g-label"><CropIcon crop={crop} size={20} /> <a href={`#/crop/${crop.id}`}>{crop.name}</a></div>
+              <div className="g-label"><CropIcon crop={crop} size={28} seal /> <a href={`#/crop/${crop.id}`}>{crop.name}</a></div>
               <div className="g-track" role="img" aria-label={plantings.map((p) => `${crop.name}${p.kind !== 'main' ? ` ${p.kind}` : ''}: ${p.indoor ? `indoors from ${formatShort(p.indoor[0])}, ` : ''}in ground ${formatShort(p.inGround)}, harvest ${p.tooLate ? 'too late' : `${formatShort(p.harvest[0])} to ${formatShort(p.harvest[1])}`}`).join('; ')}>
                 <span className="g-frost" style={{ left: pct(frost.lastFrost) }} />
                 <span className="g-frost" style={{ left: pct(frost.firstFrost) }} />

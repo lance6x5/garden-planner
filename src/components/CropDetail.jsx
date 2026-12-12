@@ -6,6 +6,7 @@ import { ICON_SHAPES } from '../lib/icons.js';
 import { plantsForHousehold } from '../lib/quantity.js';
 import CropIcon from './CropIcon.jsx';
 import { planEntry } from './Crops.jsx';
+import Icon from './Icon.jsx';
 
 const KIND = { main: 'Main planting', succession: 'Succession', fall: 'Fall planting' };
 
@@ -39,17 +40,18 @@ export default function CropDetail({ app, id }) {
 
   return (
     <article className="stack">
-      <p><a href="#/crops">← All crops</a></p>
+      <p style={{ margin: 0 }}><a className="back-link" href="#/crops"><Icon name="chevron-left" /> All crops</a></p>
       <header className="crop-head card">
-        <CropIcon crop={crop} size={72} />
+        <span className="packet-window"><CropIcon crop={crop} size={104} seal /></span>
         <div>
           <h1>{crop.name}</h1>
           <p className="muted">{crop.varieties}</p>
           <div className="actions">
             <button type="button" className={`btn ${opts ? 'on' : 'primary'}`} aria-pressed={Boolean(opts)} onClick={toggle}>
-              {opts ? '✓ In my plan (remove)' : '+ Add to my plan'}
+              <Icon name={opts ? 'check' : 'plus'} />
+              {opts ? 'In my plan (remove)' : 'Add to my plan'}
             </button>
-            <button type="button" className="btn" onClick={() => setEditing(true)}>Edit values</button>
+            <button type="button" className="btn" onClick={() => setEditing(true)}><Icon name="pencil" /> Edit values</button>
           </div>
         </div>
       </header>
@@ -140,7 +142,7 @@ export default function CropDetail({ app, id }) {
           {crop.succession && <div><dt>Succession</dt><dd>every {crop.succession} days</dd></div>}
           {crop.fallWeeks !== null && <div><dt>Fall planting</dt><dd>{crop.fallWeeks >= 0 ? `${crop.fallWeeks} wk before` : `${-crop.fallWeeks} wk after`} first fall frost</dd></div>}
         </dl>
-        {crop.tips && <p className="tip">💡 {crop.tips}</p>}
+        {crop.tips && <p className="tip"><Icon name="tip" /> <span>{crop.tips}</span></p>}
         <h3>Companions</h3>
         <p>{crop.companions.length ? crop.companions.map(name).join(', ') : 'None listed.'}</p>
         <h3>Keep apart from</h3>
@@ -308,7 +310,7 @@ function CropForm({ app, crop, onDone }) {
           <label className="field"><span>Icon color</span><input type="color" value={HEX.test(c.icon.color) ? c.icon.color : '#4c8a2c'} onChange={(e) => set('icon', { ...c.icon, color: e.target.value })} /></label>
           <label className="field"><span>Accent color</span><input type="color" value={HEX.test(c.icon.accent) ? c.icon.accent : '#2e5d1c'} onChange={(e) => set('icon', { ...c.icon, accent: e.target.value })} /></label>
         </div>
-        <p className="row"><CropIcon crop={c} size={48} /> Preview</p>
+        <p className="row"><CropIcon crop={c} size={64} seal /> Preview</p>
       </fieldset>
 
       {error && <p className="banner warn" role="alert">{error}</p>}

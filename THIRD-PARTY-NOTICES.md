@@ -22,8 +22,19 @@ Plotwise only stores the zone for each ZIP code (no coordinates or temperatures)
 
 ## Fonts
 
-Plotwise does not bundle or download any font files and uses no font CDN. It uses the fonts already installed on
-the viewer's device via system font stacks (`system-ui`, Segoe UI, Roboto, Helvetica Neue, Arial).
+Plotwise bundles two typefaces as WOFF2 files (Latin subset) in `src/fonts/`. They ship with the app and are
+precached by the service worker; no font CDN is used at runtime. Both are licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org/) and were taken from the Fontsource packages
+(`@fontsource/gloock` 5.3.1 and `@fontsource/albert-sans` 5.3.1).
+
+| File | Typeface | SHA-256 |
+| --- | --- | --- |
+| `gloock-latin-400-normal.woff2` | Gloock Regular, Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock) | `9389ada8d35754635432c5565f03e8e3ce0f37f529207356426d1d9983b1bc29` |
+| `albert-sans-latin-400-normal.woff2` | Albert Sans Regular, Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans) | `59e53b4a6c96f13f12fa4db8fd163c4f7c5d304d8dc3f9eac6db7b67f429867f` |
+| `albert-sans-latin-600-normal.woff2` | Albert Sans SemiBold, same authors | `2c9edbc223d62688e269538db54ba443041b16bebb0d8741b2eea25e9d35a4c4` |
+| `albert-sans-latin-700-normal.woff2` | Albert Sans Bold, same authors | `504be3ae4e3c1ae0c607c0fcf7a7e02a5f9484418d0300488cf480dd208e2d83` |
+
+The static growing-guide pages (`/grow/`) still use the system font stack.
 
 ## Runtime dependencies (bundled into the built app)
 

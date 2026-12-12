@@ -1,9 +1,12 @@
 // Original, simple SVG crop icons (48 x 48), drawn from a few shape templates and each crop's colors.
 // Returned as SVG strings so they work in React, in the PNG layout export and in the static SEO pages.
+// Each shape is hand-tinted and outlined in a fine ink line, like the engraved plates on old seed packets.
 import { HEX } from './crops.js';
 
 const LEAF = '#4c8a2c';
 const LEAF_DARK = '#2f5e1a';
+/** Ink outline shared by every drawing. Highlights and seed dots stay unoutlined. */
+const INK = '#3a2a1c';
 
 const petals = (n, rx, ry, dist, fill, cx = 24, cy = 24) =>
   Array.from({ length: n }, (_, i) => `<ellipse cx="${cx}" cy="${cy - dist}" rx="${rx}" ry="${ry}" fill="${fill}" transform="rotate(${(360 / n) * i} ${cx} ${cy})"/>`).join('');
@@ -79,7 +82,8 @@ export function iconMarkup(icon) {
   const shape = SHAPES[icon?.shape] ? icon.shape : 'herb';
   const c = HEX.test(icon?.color) ? icon.color : '#4c8a2c';
   const a = HEX.test(icon?.accent) ? icon.accent : '#2e5d1c';
-  return SHAPES[shape](c, a);
+  const body = SHAPES[shape](c, a).replace(/fill="(#fff|#ffe082)"/g, 'fill="$1" stroke="none"');
+  return `<g stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 }
 
 /** Full standalone SVG string for a crop icon. */

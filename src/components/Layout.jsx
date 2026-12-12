@@ -8,11 +8,13 @@ import { bedToPng } from '../lib/layoutImage.js';
 import { downloadFile } from '../lib/backup.js';
 import { slugify } from '../lib/crops.js';
 import CropIcon from './CropIcon.jsx';
+import Icon from './Icon.jsx';
 
-const WARN_ICON = { avoid: '⛔', crowded: '⚠', shade: '☁', sun: '☀', rotation: '↻' };
+const WARN_ICON = { avoid: 'avoid', crowded: 'warn', shade: 'shade', sun: 'sun', rotation: 'rotate' };
+const WarnIcon = ({ type }) => <Icon name={WARN_ICON[type] || 'warn'} />;
 
 export default function Layout({ app }) {
-  const { state, update, byId, crops, year } = app;
+  const { state, update, notify, byId, crops, year } = app;
   const [bedId, setBedId] = useState(state.beds[0]?.id || null);
   const [season, setSeason] = useState('spring');
   const [selectedCrop, setSelectedCrop] = useState(null);
@@ -86,11 +88,11 @@ export default function Layout({ app }) {
       <div className="stack narrow">
         <h1>Garden layout</h1>
         <div className="card stack">
-          <p>Create a bed, then drag crops onto the grid. Each square is 1 ft by default (square-foot gardening).</p>
+          <p>Start with a bed, then drag crops onto its grid. Each square is 1 ft by default (square-foot gardening), and Plotwise works out how many plants fit.</p>
           <div className="actions">
-            <button type="button" className="btn primary big" onClick={() => addBed({ type: 'raised' })}>+ Raised bed (4×8 ft)</button>
-            <button type="button" className="btn" onClick={() => addBed({ type: 'inground', width: units === 'm' ? 3 : 10, length: units === 'm' ? 3 : 10, isNew: false })}>+ In-ground plot</button>
-            <button type="button" className="btn" onClick={() => addBed({ type: 'container', name: 'Container', width: units === 'm' ? 0.6 : 2, length: units === 'm' ? 0.6 : 2, depth: units === 'm' ? 30 : 12 })}>+ Container</button>
+            <button type="button" className="btn primary big" onClick={() => addBed({ type: 'raised' })}><Icon name="plus" /> Raised bed, 4 × 8 ft</button>
+            <button type="button" className="btn" onClick={() => addBed({ type: 'inground', width: units === 'm' ? 3 : 10, length: units === 'm' ? 3 : 10, isNew: false })}><Icon name="plus" /> In-ground plot</button>
+            <button type="button" className="btn" onClick={() => addBed({ type: 'container', name: 'Container', width: units === 'm' ? 0.6 : 2, length: units === 'm' ? 0.6 : 2, depth: units === 'm' ? 30 : 12 })}><Icon name="plus" /> Container</button>
           </div>
         </div>
       </div>
@@ -103,11 +105,11 @@ export default function Layout({ app }) {
 
   return (
     <div className="stack layout-page">
-      <div className="row-between wrap no-print">
+      <div className="page-head no-print">
         <h1>Garden layout {year}</h1>
         <div className="actions">
-          <button type="button" className="btn" onClick={exportPng}>Export PNG</button>
-          <button type="button" className="btn" onClick={() => window.print()}>Print / PDF</button>
+          <button type="button" className="btn" onClick={exportPng}><Icon name="download" /> Export PNG</button>
+          <button type="button" className="btn" onClick={() => window.print()}><Icon name="print" /> Print / PDF</button>
         </div>
       </div>
 
@@ -117,14 +119,14 @@ export default function Layout({ app }) {
             {b.name}
           </button>
         ))}
-        <button type="button" className="add" onClick={() => addBed()}>+ Bed</button>
+        <button type="button" className="add" onClick={() => addBed()}><Icon name="plus" /> Add a bed</button>
       </nav>
 
       <div className="row-between wrap no-print">
         <div className="seg" role="group" aria-label="Season">
           {SEASONS.map((s) => (
             <button key={s} type="button" className={season === s ? 'on' : ''} aria-pressed={season === s} onClick={() => { setSeason(s); setSelectedPlanting(null); }}>
-              {SEASON_LABELS[s]} <span className="small">({(bed.plantings[s] || []).length})</span>
+              {SEASON_LABELS[s]} <span className="count">{(bed.plantings[s] || []).length}</span>
             </button>
           ))}
         </div>
@@ -143,8 +145,9 @@ export default function Layout({ app }) {
 
       <Palette app={app} bed={bed} selected={selectedCrop} onSelect={(id) => { setSelectedCrop(id === selectedCrop ? null : id); setSelectedPlanting(null); }} onDrop={place} />
 
-      <p className="small muted no-print" aria-live="polite">
-        {msg || (selectedCrop ? `Tap or press Enter on a square to place ${byId.get(selectedCrop)?.name}.` : 'Drag a crop onto the grid, or tap a crop and then a square. Tap a planted crop to adjust it.')}
+      <p className="small muted no-print place-hint" aria-live="polite">
+        {selectedCrop && <CropIcon crop={byId.get(selectedCrop)} size={24} seal />}
+        {msg || (selectedCrop ? `Now tap a square (or press Enter on it) to plant ${byId.get(selectedCrop)?.name}.` : 'Drag a crop onto the bed, or tap a crop and then a square. Tap a planted crop to adjust it.')}
       </p>
 
       <BedGrid
@@ -180,7 +183,11 @@ export default function Layout({ app }) {
             const c = byId.get(sel.cropId);
             setList((l) => l.map((q) => (q.id === sel.id ? { ...q, w, h, count: capacity(c, bed, w, h) } : q)));
           }}
-          onRemove={() => { setList((l) => l.filter((q) => q.id !== sel.id)); setSelectedPlanting(null); }}
+          onRemove={() => {
+            notify(`Removed ${byId.get(sel.cropId)?.name || 'the crop'} from ${bed.name}.`, { undoable: true });
+            setList((l) => l.filter((q) => q.id !== sel.id));
+            setSelectedPlanting(null);
+          }}
           onClose={() => setSelectedPlanting(null)}
         />
       )}
@@ -188,9 +195,14 @@ export default function Layout({ app }) {
       <section className="card">
         <h2>Warnings and pairings</h2>
         <Summary list={list} analysis={analysis} byId={byId} />
-        <p className="small muted">
-          Red outline = companions that shouldn't touch. Green glow = good neighbours. ☁ tall crops shade shorter ones within {2} squares north of them (the side opposite the south edge you marked). ↻ = same plant family as last year in this bed.
-        </p>
+        <ul className="key-list small muted" aria-label="Key">
+          <li><span className="key-swatch bad" /> Companions that shouldn't touch</li>
+          <li><span className="key-swatch good" /> Good neighbours</li>
+          <li><Icon name="shade" /> Tall crop shades shorter ones within 2 squares on its north side</li>
+          <li><Icon name="rotate" /> Same plant family as last year in this bed</li>
+          <li><Icon name="warn" /> More plants than the space holds</li>
+          <li><Icon name="sun" /> Needs more sun than this bed gets</li>
+        </ul>
       </section>
 
       <section className="card no-print">
@@ -200,13 +212,12 @@ export default function Layout({ app }) {
         ) : (
           <p className="muted">No layout saved for {year - 1} yet. At the end of the season, start a new year to keep this layout for rotation warnings.</p>
         )}
-        <button type="button" className="btn" onClick={newYear}>Finish {year} and start {year + 1}</button>
+        <button type="button" className="btn" onClick={newYear}><Icon name="rotate" /> Finish {year} and start {year + 1}</button>
       </section>
 
       <PrintSummary beds={state.beds} byId={byId} year={year} />
       <div className="sticky-next no-print">
-        <span>Next step</span>
-        <a className="btn primary" href="#/shopping">Shopping list</a>
+        <a className="btn primary" href="#/shopping"><span className="next-label">Next:</span> Shopping list <Icon name="arrow-right" /></a>
       </div>
     </div>
   );
@@ -310,7 +321,7 @@ function Palette({ app, bed, selected, onSelect, onDrop }) {
   return (
     <section className="card palette no-print" aria-label="Crop palette">
       <div className="row-between wrap">
-        <h2 className="h3">{q ? 'Search results' : planned.length ? 'Your crops' : 'Popular crops'}</h2>
+        <h2 className="h3">{q ? 'Search results' : planned.length ? 'Your seed packets' : 'Popular crops'}</h2>
         <label className="field inline">
           <span className="visually-hidden">Find any crop</span>
           <input type="search" placeholder="Find any crop" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -328,7 +339,7 @@ function Palette({ app, bed, selected, onSelect, onDrop }) {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(c.id); } }}
                 {...handlers(c.id)}
               >
-                <CropIcon crop={c} size={30} />
+                <CropIcon crop={c} size={40} seal />
                 <span>
                   {c.name}
                   <span className="small muted"> {f.plants > 1 ? `${f.plants}/sq` : `${f.w}×${f.h} sq`} · fits {bedCapacity(c, bed)}</span>
@@ -340,7 +351,7 @@ function Palette({ app, bed, selected, onSelect, onDrop }) {
       </ul>
       {ghost && (
         <div className="drag-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
-          <CropIcon crop={byId.get(ghost.payload)} size={40} />
+          <CropIcon crop={byId.get(ghost.payload)} size={52} seal />
         </div>
       )}
     </section>
@@ -354,11 +365,13 @@ function BedGrid({ app, bed, list, analysis, selectedCrop, selectedPlanting, onC
   const cellPx = `clamp(28px, calc((100vw - 64px) / ${cols}), 64px)`;
   const occupied = new Map();
   for (const p of list) for (let x = p.x; x < p.x + p.w; x++) for (let y = p.y; y < p.y + p.h; y++) occupied.set(`${x},${y}`, p);
-  const sideLabel = { top: 'South ↑', bottom: 'South ↓', left: '← South', right: 'South →' }[bed.south];
+  const sideIcon = { top: 'arrow-up', bottom: 'arrow-down', left: 'arrow-left', right: 'arrow-right' }[bed.south];
 
   return (
     <div className="bed-wrap">
-      <p className={`south-label south-${bed.south}`} aria-hidden="true">{sideLabel}</p>
+      <p className={`south-label south-${bed.south}`} aria-hidden="true"><Icon name="sun" /> South <Icon name={sideIcon} /></p>
+      <div className={`bed-frame type-${bed.type}`}>
+      <span className="post-b" aria-hidden="true" />
       <div
         className={`bed-grid type-${bed.type}${selectedCrop || selectedPlanting ? ' placing' : ''}`}
         style={{ gridTemplateColumns: `repeat(${cols}, ${cellPx})`, gridTemplateRows: `repeat(${rows}, ${cellPx})` }}
@@ -409,16 +422,17 @@ function BedGrid({ app, bed, list, analysis, selectedCrop, selectedPlanting, onC
               }}
               {...handlers(p.id)}
             >
-              <CropIcon crop={crop} size={Math.min(44, 22 + Math.min(p.w, p.h) * 8)} />
+              <CropIcon crop={crop} size={Math.min(48, 24 + Math.min(p.w, p.h) * 9)} seal />
               <span className="pcount">×{p.count}</span>
-              {info.warnings.length > 0 && <span className="pwarn" aria-hidden="true">{[...new Set(info.warnings.map((w) => WARN_ICON[w.type]))].join('')}</span>}
+              {info.warnings.length > 0 && <span className="pwarn" aria-hidden="true">{[...new Set(info.warnings.map((w) => w.type))].map((t) => <WarnIcon key={t} type={t} />)}</span>}
             </button>
           );
         })}
       </div>
+      </div>
       {ghost && (
         <div className="drag-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">
-          <CropIcon crop={byId.get(list.find((p) => p.id === ghost.payload)?.cropId)} size={40} />
+          <CropIcon crop={byId.get(list.find((p) => p.id === ghost.payload)?.cropId)} size={52} seal />
         </div>
       )}
     </div>
@@ -430,14 +444,14 @@ function PlantingPanel({ crop, p, bed, info, onCount, onNudge, onResize, onRemov
   return (
     <section className="card planting-panel no-print" aria-label={`${crop.name} planting`}>
       <div className="row-between">
-        <h2 className="h3 row"><CropIcon crop={crop} size={32} /> {crop.name}</h2>
-        <button type="button" className="btn small" onClick={onClose}>Done</button>
+        <h2 className="h2 row"><CropIcon crop={crop} size={44} seal /> {crop.name}</h2>
+        <button type="button" className="btn small" onClick={onClose}><Icon name="check" /> Done</button>
       </div>
       <div className="panel-controls">
         <div className="stepper" role="group" aria-label="Number of plants">
-          <button type="button" className="btn" onClick={() => onCount(p.count - 1)} aria-label="One fewer plant">−</button>
+          <button type="button" className="btn icon-only" onClick={() => onCount(p.count - 1)} aria-label="One fewer plant" disabled={p.count <= 1}><Icon name="minus" /></button>
           <span aria-live="polite"><strong>{p.count}</strong> plants <span className="small muted">(room for {cap})</span></span>
-          <button type="button" className="btn" onClick={() => onCount(p.count + 1)} aria-label="One more plant">+</button>
+          <button type="button" className="btn icon-only" onClick={() => onCount(p.count + 1)} aria-label="One more plant"><Icon name="plus" /></button>
         </div>
         <div className="stepper" role="group" aria-label="Size in squares">
           <span>Size {p.w}×{p.h}</span>
@@ -447,17 +461,17 @@ function PlantingPanel({ crop, p, bed, info, onCount, onNudge, onResize, onRemov
           <button type="button" className="btn small" onClick={() => onResize(p.w, p.h - 1)} aria-label="Shorter">H−</button>
         </div>
         <div className="nudge" role="group" aria-label="Move">
-          <button type="button" className="btn small" onClick={() => onNudge(0, -1)} aria-label="Move up">↑</button>
-          <button type="button" className="btn small" onClick={() => onNudge(-1, 0)} aria-label="Move left">←</button>
-          <button type="button" className="btn small" onClick={() => onNudge(1, 0)} aria-label="Move right">→</button>
-          <button type="button" className="btn small" onClick={() => onNudge(0, 1)} aria-label="Move down">↓</button>
+          <button type="button" className="btn small icon-only up" onClick={() => onNudge(0, -1)} aria-label="Move up"><Icon name="arrow-up" /></button>
+          <button type="button" className="btn small icon-only left" onClick={() => onNudge(-1, 0)} aria-label="Move left"><Icon name="arrow-left" /></button>
+          <button type="button" className="btn small icon-only down" onClick={() => onNudge(0, 1)} aria-label="Move down"><Icon name="arrow-down" /></button>
+          <button type="button" className="btn small icon-only right" onClick={() => onNudge(1, 0)} aria-label="Move right"><Icon name="arrow-right" /></button>
         </div>
-        <button type="button" className="btn danger small" onClick={onRemove}>Remove</button>
+        <button type="button" className="btn danger small" onClick={onRemove}><Icon name="trash" /> Remove</button>
       </div>
       {info?.warnings.length > 0 && (
-        <ul className="warn-list">{info.warnings.map((w) => <li key={w.text}>{WARN_ICON[w.type]} {w.text}</li>)}</ul>
+        <ul className="warn-list">{info.warnings.map((w) => <li key={w.text}><WarnIcon type={w.type} /> <span>{w.text}</span></li>)}</ul>
       )}
-      {info?.goods.length > 0 && <p className="ok">✓ Good neighbours: {info.goods.join(', ')}</p>}
+      {info?.goods.length > 0 && <p className="ok ok-line"><Icon name="check" /> <span>Good neighbours: {info.goods.join(', ')}</span></p>}
       <p className="small muted">Spacing {crop.spacing.inRow}" · {crop.perSquare >= 1 ? `${Math.round(crop.perSquare)} per sq ft` : `1 per ${Math.round(1 / crop.perSquare)} sq ft`} · {crop.height} plant · <a href={`#/crop/${crop.id}`}>details</a></p>
     </section>
   );
@@ -466,15 +480,15 @@ function PlantingPanel({ crop, p, bed, info, onCount, onNudge, onResize, onRemov
 function Summary({ list, analysis, byId }) {
   const items = list.flatMap((p) => (analysis.get(p.id)?.warnings || []).map((w) => ({ p, w })));
   const goods = list.filter((p) => analysis.get(p.id)?.goods.length);
-  if (!list.length) return <p className="muted">Nothing planted in this season yet.</p>;
+  if (!list.length) return <p className="muted">Nothing planted in this season yet. Pick a seed packet above and tap a square.</p>;
   return (
     <>
       {items.length ? (
-        <ul className="warn-list">{items.map(({ p, w }, i) => <li key={i}>{WARN_ICON[w.type]} <strong>{byId.get(p.cropId)?.name}</strong>: {w.text}</li>)}</ul>
+        <ul className="warn-list">{items.map(({ p, w }, i) => <li key={i}><WarnIcon type={w.type} /> <span><strong>{byId.get(p.cropId)?.name}</strong>: {w.text}</span></li>)}</ul>
       ) : (
-        <p className="ok">✓ No problems found.</p>
+        <p className="ok ok-line"><Icon name="check" /> <span>No problems found.</span></p>
       )}
-      {goods.length > 0 && <p className="ok">✓ Good pairs: {goods.map((p) => `${byId.get(p.cropId)?.name} + ${analysis.get(p.id).goods.join(', ')}`).join('; ')}</p>}
+      {goods.length > 0 && <p className="ok ok-line"><Icon name="check" /> <span>Good pairs: {goods.map((p) => `${byId.get(p.cropId)?.name} + ${analysis.get(p.id).goods.join(', ')}`).join('; ')}</span></p>}
     </>
   );
 }

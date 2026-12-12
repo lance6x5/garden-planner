@@ -3,6 +3,7 @@ import { filterCrops, CROP_DATA_NOTE, SUN_LABELS } from '../lib/crops.js';
 import { QUIZ_CROPS, suggestGarden } from '../lib/quiz.js';
 import { calculate, plantsForHousehold, defaultHarvestPerPerson, DEFAULT_BUFFER } from '../lib/quantity.js';
 import CropIcon from './CropIcon.jsx';
+import Icon from './Icon.jsx';
 
 export function planEntry(crop, plants) {
   return { plants: Math.max(0, Math.round(plants)), method: 'auto', source: 'seed', successions: Boolean(crop.succession), fall: false };
@@ -17,9 +18,10 @@ const TABS = [
 export default function Crops({ app, tab }) {
   return (
     <div className="stack">
-      <div className="row-between wrap">
+      <div className="page-head">
         <h1>Crops</h1>
-        <a className="btn" href="#/crop/new">+ Add a custom crop</a>
+        <a className="btn" href="#/crop/new"><Icon name="plus" /> Add a custom crop</a>
+        <p className="sub">Sixty seed packets to choose from. Add the ones you want to grow; your calendar and shopping list follow.</p>
       </div>
       <nav className="tabs" aria-label="Crop tools">
         {TABS.map(([id, label]) => (
@@ -32,8 +34,9 @@ export default function Crops({ app, tab }) {
       <p className="small muted">{CROP_DATA_NOTE} Based on widely published US extension guidance.</p>
       {Object.keys(app.state.plan).length > 0 && (
         <div className="sticky-next">
-          <span>{Object.keys(app.state.plan).length} crops in your plan</span>
-          <a className="btn primary" href="#/calendar">Next: see your calendar</a>
+          <a className="btn primary" href="#/calendar">
+            <span className="next-label">{Object.keys(app.state.plan).length} in your plan ·</span> See your calendar <Icon name="arrow-right" />
+          </a>
         </div>
       )}
     </div>
@@ -45,13 +48,17 @@ function Browse({ app }) {
   const [f, setF] = useState({ q: '', easy: false, container: false, sun: '', season: '', cat: '', space: '' });
   const list = useMemo(() => filterCrops(crops, f), [crops, f]);
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const toggle = (crop) =>
+  const toggle = (crop) => {
+    app.notify(state.plan[crop.id] ? `Removed ${crop.name} from your plan.` : `Added ${crop.name} to your plan.`, { undoable: Boolean(state.plan[crop.id]) });
     update((s) => {
       const plan = { ...s.plan };
       if (plan[crop.id]) delete plan[crop.id];
       else plan[crop.id] = planEntry(crop, plantsForHousehold(crop, s.household, 'some'));
       return { ...s, plan };
     });
+  };
+  const clear = () => setF({ q: '', easy: false, container: false, sun: '', season: '', cat: '', space: '' });
+  const filtered = f.q || f.easy || f.container || f.sun || f.season || f.cat || f.space;
 
   return (
     <>
@@ -103,35 +110,48 @@ function Browse({ app }) {
           <input type="checkbox" checked={f.container} onChange={set('container')} /> Containers OK
         </label>
       </div>
-      <p className="small muted" aria-live="polite">{list.length} crops</p>
-      <ul className="crop-grid">
-        {list.map((c) => {
-          const inPlan = Boolean(state.plan[c.id]);
-          return (
-            <li key={c.id} className={`crop-card${inPlan ? ' in-plan' : ''}`}>
-              <a className="crop-card-link" href={`#/crop/${c.id}`}>
-                <CropIcon crop={c} size={44} />
-                <span>
-                  <strong>{c.name}</strong>
-                  <span className="small muted">
-                    {c.season === 'cool' ? 'Cool' : 'Warm'} · {c.sun === 'full' ? 'Full sun' : c.sun === 'part' ? 'Part sun' : 'Shade OK'} · {c.maturity[0]}–{c.maturity[1]} d
+      <div className="row-between wrap">
+        <p className="small muted result-count" aria-live="polite">{list.length} {list.length === 1 ? 'crop' : 'crops'}{filtered ? ' match' : ''}</p>
+        {filtered && <button type="button" className="btn small quiet" onClick={clear}><Icon name="close" /> Clear filters</button>}
+      </div>
+      {list.length === 0 ? (
+        <div className="card empty-state">
+          <p>No crops match those filters. Try a broader season or sun setting, or add your own crop.</p>
+          <button type="button" className="btn" onClick={clear}>Clear filters</button>
+        </div>
+      ) : (
+        <ul className="crop-grid">
+          {list.map((c) => {
+            const inPlan = Boolean(state.plan[c.id]);
+            return (
+              <li key={c.id} className={`packet${inPlan ? ' in-plan' : ''}`}>
+                {inPlan && <span className="packet-flag" aria-hidden="true"><Icon name="check" /></span>}
+                <a className="packet-link" href={`#/crop/${c.id}`}>
+                  <span className="packet-window"><CropIcon crop={c} size={72} seal /></span>
+                  <span className="packet-name">{c.name}</span>
+                  <span className="packet-meta">
+                    {c.season === 'cool' ? 'Cool season' : 'Warm season'} · {c.sun === 'full' ? 'Full sun' : c.sun === 'part' ? 'Part sun' : 'Shade OK'}
                   </span>
+                  <span className="packet-meta">{c.maturity[0]}–{c.maturity[1]} days to harvest</span>
                   <span className="tags">
                     {c.easy && <span className="badge good">Easy</span>}
                     {c.container && <span className="badge">Pots</span>}
                     {c.custom && <span className="badge">Custom</span>}
                     {c.edited && <span className="badge">Edited</span>}
                   </span>
-                </span>
-              </a>
-              <button type="button" className={`btn small ${inPlan ? 'on' : ''}`} aria-pressed={inPlan} onClick={() => toggle(c)}>
-                {inPlan ? '✓ In plan' : '+ Add'}
-                <span className="visually-hidden"> {c.name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                </a>
+                <div className="packet-foot">
+                  <button type="button" className={`btn small ${inPlan ? 'on' : ''}`} aria-pressed={inPlan} onClick={() => toggle(c)}>
+                    <Icon name={inPlan ? 'check' : 'plus'} />
+                    {inPlan ? 'In your plan' : 'Add to plan'}
+                    <span className="visually-hidden"> {c.name}</span>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }
@@ -187,7 +207,7 @@ function Quiz({ app }) {
             return (
               <li key={id}>
                 <span className="appetite-name">
-                  <CropIcon crop={c} size={28} /> {c.name}
+                  <CropIcon crop={c} size={34} seal /> {c.name}
                 </span>
                 <span className="seg small" role="radiogroup" aria-label={`${c.name}: how much`}>
                   {['none', 'some', 'lots'].map((opt) => (
@@ -215,7 +235,7 @@ function Quiz({ app }) {
               <ul className="result-list">
                 {result.picks.map((p) => (
                   <li key={p.cropId}>
-                    <CropIcon crop={byId.get(p.cropId)} size={28} /> <strong>{byId.get(p.cropId).name}</strong>: {p.plants} plant{p.plants === 1 ? '' : 's'} <span className="muted">(~{p.area} sq ft)</span>
+                    <CropIcon crop={byId.get(p.cropId)} size={34} seal /> <strong>{byId.get(p.cropId).name}</strong>: {p.plants} plant{p.plants === 1 ? '' : 's'} <span className="muted">(~{p.area} sq ft)</span>
                   </li>
                 ))}
               </ul>

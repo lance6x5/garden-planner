@@ -6,6 +6,25 @@ All notable changes to Plotwise are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Changed
+- A new look inspired by vintage seed packets and botanical plates: kraft and cream paper, letterpress double-rule frames, Gloock headings and Albert Sans for everything else (both bundled with the app, so nothing is downloaded). Dark mode is now "the garden at dusk": deep soil brown with cream ink.
+- Every crop is drawn as a hand-tinted ink illustration on a small cream seal, and the crop browser shows each crop as a seed packet with its season, sun and days to harvest.
+- Raised beds look like beds: a wooden plank frame with corner posts around dark soil, planted patches with a garden-stake count tag, and line icons instead of symbols for the shade, sun, crowding, rotation and companion warnings, with a key under the bed.
+- Calendar colours now read as start indoors (marigold), growing (leaf green) and harvest (tomato red), with frost dates in a frosty blue.
+- The home page leads with your season (zone, frost dates, frost-free days) and the next task with a countdown ("Start cherry tomato seeds indoors, Mar 4, in 3 months"), so it is useful in the off-season too. The four getting-started steps hide once they are all done.
+- On phones the sections sit in a tab bar at the bottom of the screen (Plan, Crops, Calendar, Layout, Harvest, and More for Shopping, Journal and Data) instead of a sideways-scrolling row at the top.
+- On phones the bed planner's seed packets scroll sideways in one row, so the bed stays close to the crops you drag onto it.
+- The "Next step" bar is now a small button in the corner (and at the end of the page on phones) instead of a full-width bar covering the bed and lists.
+- Crop browser: a count of matching crops, a "Clear filters" button, and a helpful message when no crop matches.
+- Clearer empty states and labels on the calendar, layout, shopping list, harvest log and journal.
+
+### Added
+- "The year at a glance" on the home page: a twelve-month strip showing when each planned crop is started indoors, growing and harvested, with your frost months marked and crops that carry on into the next season (such as garlic) noted.
+- Printable plant stakes on the shopping list page: one stake-shaped label per crop with its planting and picking dates, spacing, family and a line to write the variety.
+- Undo: removing a crop from a bed, deleting a harvest entry or taking a crop out of your plan shows a short message with an Undo button. Logging a harvest confirms what was logged.
+
 ## [1.1.2] - 2026-12-02
 
 ### Fixed
@@ -47,7 +66,8 @@ All notable changes to Plotwise are documented here. The format is based on
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), README License and Trademarks sections, and THIRD-PARTY-NOTICES.md.
 - Unit tests for zone lookup, frost dates and year boundaries, schedules, ICS export, quantities and seeds, grid fit and warnings, shopping, harvest, state and backups, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/lance6x5/garden-planner/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/lance6x5/garden-planner/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/lance6x5/garden-planner/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/lance6x5/garden-planner/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/garden-planner/compare/v1.0.0...v1.1.0

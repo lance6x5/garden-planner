@@ -3,6 +3,7 @@ import { compressPhoto } from '../lib/photo.js';
 import { putPhoto, getPhoto, deletePhoto, photosAvailable } from '../lib/db.js';
 import { uid } from '../lib/state.js';
 import { formatLong } from '../lib/dates.js';
+import Icon from './Icon.jsx';
 
 const MAX_PHOTOS = 6;
 
@@ -55,7 +56,10 @@ export default function Journal({ app }) {
 
   return (
     <div className="stack">
-      <h1>Garden journal</h1>
+      <div className="page-head">
+        <h1>Garden journal</h1>
+        <p className="sub">What came up, what the weather did, what to change next year. Photos are shrunk on this device before they are saved.</p>
+      </div>
       <form className="card stack" onSubmit={save}>
         <div className="grid-2">
           <label className="field">
@@ -76,7 +80,7 @@ export default function Journal({ app }) {
         {!canPhoto && <p className="small muted">Photos need IndexedDB, which this browser has turned off (private mode?). Notes still work.</p>}
         {error && <p className="banner warn" role="alert">{error}</p>}
         <div className="actions">
-          <button type="submit" className="btn primary big" disabled={busy}>{busy ? 'Saving…' : 'Add entry'}</button>
+          <button type="submit" className="btn primary big" disabled={busy}><Icon name="pencil" /> {busy ? 'Saving…' : 'Add entry'}</button>
         </div>
       </form>
 
@@ -88,7 +92,7 @@ export default function Journal({ app }) {
             <li key={j.id} className="card">
               <div className="row-between">
                 <h2 className="h3">{formatLong(j.date)}</h2>
-                <button type="button" className="btn small" onClick={() => remove(j)}>Delete</button>
+                <button type="button" className="btn small icon-only quiet" onClick={() => remove(j)} aria-label={`Delete the entry from ${formatLong(j.date)}`}><Icon name="trash" /></button>
               </div>
               {j.text && <p className="pre">{j.text}</p>}
               {j.photoIds.length > 0 && (

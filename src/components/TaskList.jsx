@@ -30,11 +30,11 @@ export default function TaskList({ app, tasks }) {
           <li key={t.id} className={`task type-${t.type}${done ? ' done' : ''}`}>
             <label>
               <input type="checkbox" checked={done} onChange={() => toggle(t.id)} />
-              <CropIcon crop={crop} size={28} />
+              <CropIcon crop={crop} size={36} seal />
               <span className="task-text">
                 <span className="task-title">{t.title}</span>
                 <span className="small muted">
-                  {TASK_LABELS[t.type]} · {formatShort(t.date)}
+                  <span className="task-type">{TASK_LABELS[t.type]}</span> · {formatShort(t.date)}
                   {t.end && t.end !== t.date ? ` – ${formatShort(t.end)}` : ''}
                 </span>
               </span>

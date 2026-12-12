@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { loadZoneTable, lookupZone, normalizeZip } from '../lib/zones.js';
 import { ZONES, estimateFrostDates } from '../lib/frost.js';
 import { formatMonthDay, isMonthDay } from '../lib/dates.js';
+import Icon from './Icon.jsx';
 
 const toDateInput = (year, md) => (md ? `${year}-${md}` : '');
 const fromDateInput = (v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && isMonthDay(v.slice(5)) ? v.slice(5) : null);
@@ -79,8 +80,10 @@ export default function Setup({ app }) {
 
   return (
     <form className="stack narrow" onSubmit={save}>
-      <h1>Your location</h1>
-      <p className="lede">Frost dates drive every date in your plan. Your location is stored only on this device.</p>
+      <div className="page-head">
+        <h1>Your location</h1>
+        <p className="sub">Frost dates drive every date in your plan. Your location is stored only on this device.</p>
+      </div>
 
       <fieldset className="card">
         <legend>Where is your garden?</legend>
@@ -101,7 +104,7 @@ export default function Setup({ app }) {
                 <input inputMode="numeric" autoComplete="postal-code" maxLength={10} value={zip} onChange={(e) => setZip(e.target.value)} placeholder="e.g. 02139" />
               </label>
               <button type="button" className="btn" onClick={findZone} disabled={busy}>
-                {busy ? 'Looking up…' : 'Find my zone'}
+                <Icon name="location" /> {busy ? 'Looking up…' : 'Find my zone'}
               </button>
             </div>
             <p className="small muted">The ZIP-to-zone table is bundled with the app, so the lookup happens on your device with no API call.</p>
@@ -168,10 +171,10 @@ export default function Setup({ app }) {
         </div>
       </fieldset>
 
-      {error && <p className="banner warn" role="alert">{error}</p>}
+      {error && <p className="banner warn" role="alert"><Icon name="warn" /> <span>{error}</span></p>}
       <div className="actions">
         <button type="submit" className="btn primary big">
-          Save and continue
+          Save and continue <Icon name="arrow-right" />
         </button>
       </div>
     </form>

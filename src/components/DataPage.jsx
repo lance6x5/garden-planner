@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { buildBackup, parseBackup, downloadFile, blobToDataUrl, dataUrlToBlob } from '../lib/backup.js';
 import { getPhoto, putPhoto, clearAll } from '../lib/db.js';
 import { defaultState } from '../lib/state.js';
+import Icon from './Icon.jsx';
 
 export default function DataPage({ app }) {
   const { state, update, today } = app;
@@ -74,14 +75,14 @@ export default function DataPage({ app }) {
         <label className="check">
           <input type="checkbox" checked={withPhotos} onChange={(e) => setWithPhotos(e.target.checked)} /> Include journal photos ({photoCount})
         </label>
-        <button type="button" className="btn primary" onClick={exportJson}>Download backup (.json)</button>
+        <div className="actions"><button type="button" className="btn primary" onClick={exportJson}><Icon name="download" /> Download backup (.json)</button></div>
       </section>
 
       <section className="card stack">
         <h2>Import</h2>
         <p className="small muted">Replaces the data on this device with a Plotwise backup file.</p>
-        <label className="btn file-btn">
-          Choose a backup file…
+        <label className="btn file-btn" style={{ alignSelf: 'flex-start' }}>
+          <Icon name="box" /> Choose a backup file…
           <input type="file" accept="application/json,.json" onChange={importJson} className="visually-hidden" />
         </label>
       </section>
@@ -93,7 +94,7 @@ export default function DataPage({ app }) {
         <h2>Reset all data</h2>
         <p>Deletes your location, plan, custom crops, beds, harvest log, journal and photos from this device. This can't be undone.</p>
         {!confirmReset ? (
-          <button type="button" className="btn danger" onClick={() => setConfirmReset(true)}>Reset all data…</button>
+          <div className="actions"><button type="button" className="btn danger" onClick={() => setConfirmReset(true)}><Icon name="trash" /> Reset all data…</button></div>
         ) : (
           <div className="actions" role="group" aria-label="Confirm reset">
             <strong>Are you sure?</strong>

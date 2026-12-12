@@ -23,12 +23,14 @@ It runs entirely in your browser (React + Vite), works offline in the garden, an
 - **Planting calendar** generated from your frost dates and crops: start indoors, harden off, transplant, direct sow, succession sowings and fall plantings (including year-crossing crops like garlic). Views: month calendar, timeline (one row per crop with indoor, growing and harvest bars) and a "This week" checklist. **Export to .ics** for Outlook, Google Calendar or Apple Calendar, with a reminder the day before each task.
 - **Garden layout planner.** Multiple raised beds, in-ground plots and containers in feet or meters, on a 1 ft square grid by default (adjustable). Drag crops from the palette onto the grid (mouse, pen or touch), or tap a crop and then a square (keyboard works too). Each crop takes squares based on its spacing and shows how many plants fit. Warnings for overcrowding, "avoid" companions touching (red outline), tall crops shading shorter ones on the side you mark as south, and sun mismatches; good companions get a green glow. Spring, summer and fall tabs for succession plans. Year-over-year **crop rotation** warns when a plant family goes back into the same bed. **Export PNG** and a **print / PDF** view.
 - **Counts and shopping list** from the layout (or your plan for crops not yet placed): plants, seeds, packets, transplants to buy, and soil volume for new raised beds and containers (cubic feet, cubic yards, liters). Printable, with checkboxes to track purchases.
+- **Printable plant stakes:** one stake-shaped label per planned crop with planting and picking dates, spacing and a blank line for the variety.
+- **The year at a glance** on the home page: a twelve-month strip of indoor starts, growing and harvest months for every planned crop, plus the next task and how far away it is.
 - **Harvest estimates and tracking.** Harvest windows and expected yield per crop; a harvest log (quantity or weight and date, with unit conversion), actual vs. estimated, a season total and a weekly chart with a running total.
 - **Garden journal** with date-stamped notes and optional photos, compressed on your device and stored in IndexedDB.
 - **Onboarding:** location → pick crops → automatic calendar → layout, so you have a usable plan in under 5 minutes.
 - **SEO growing guides.** At build time, one static page per crop (e.g. [`/grow/tomatoes/`](https://lance6x5.github.io/garden-planner/grow/tomatoes/)) with how to grow, spacing, days to maturity, companions and a planting-dates table for USDA zones 3–10, search-friendly titles, meta descriptions, Open Graph tags and HowTo/FAQ JSON-LD. Each page ends with "Plan your garden with this crop", which opens the app with that crop selected. Also `sitemap.xml` and `robots.txt`.
 - **Your data:** JSON export/import (optionally with photos) and "Reset all data" with a confirmation step.
-- **Installable PWA** that works fully offline after the first load. Mobile-first with big touch targets, light and dark mode, an earthy palette, original SVG crop icons, semantic and keyboard-navigable controls with visible focus.
+- **Installable PWA** that works fully offline after the first load. Mobile-first with big touch targets and a bottom tab bar on phones, light and dark mode ("the garden at dusk"), a vintage seed-packet look with bundled fonts (Gloock and Albert Sans, SIL OFL 1.1), original ink-and-tint SVG crop illustrations, Undo for deletions, and semantic, keyboard-navigable controls with visible focus.
 
 ## Privacy & analytics
 
@@ -93,11 +95,14 @@ If you fork under a different name, change `base` in `vite.config.js`, `start_ur
 ```
 data/           crops.json (60 crops), zone-frost.json, SOURCES.md
 scripts/        build-zones.mjs (ZIP -> zone table at build time), generate-seo.mjs (static /grow/ pages)
-src/lib/        pure logic: dates, frost, zones, crops, schedule, quantity, quiz, grid (layout + warnings),
-                shopping, harvest, ics, icons, layoutImage, state, db (IndexedDB), backup, photo, feedback, visits
+src/lib/        pure logic: dates, frost, zones, crops, schedule, season (year strip), stakes, quantity, quiz,
+                grid (layout + warnings), shopping, harvest, ics, icons, layoutImage, state, db (IndexedDB), backup,
+                photo, feedback, visits
+src/fonts/      bundled WOFF2 fonts (see THIRD-PARTY-NOTICES.md)
 src/components/ React views: Home, Setup, Crops (browse, quiz, calculator), CropDetail (+ editor), Calendar,
-                Layout, Shopping, Harvest, Journal, DataPage, Header, Footer, FeedbackMenu, VisitCounter, StudioCredit
-tests/          Vitest unit tests (zone lookup, frost dates and year boundaries, schedules, ICS, quantities and
+                Layout, Shopping, Harvest, Journal, DataPage, Header (+ phone tab bar), Footer, SeasonStrip, Toast,
+                Icon, FeedbackMenu, VisitCounter, StudioCredit
+tests/          Vitest unit tests (zone lookup, frost dates and year boundaries, schedules, season strip, plant stakes, ICS, quantities and
                 seeds, grid fit and warnings, shopping, harvest, state/backup, feedback URLs, visit counter)
 ```
 
